@@ -51,9 +51,11 @@ record('AC1', '列表计数文案', '共 6 条运行记录', listCount.trim(), l
 // ---- 详情页：健康分区 ----
 await goto('/calibration/runs/run-1121');
 const advisory = (await page.getByTestId('advisory-banner').textContent()) ?? '';
+// 提示条左侧还有一个纯装钸的「!」图标，断言只比对正文，别让图标混进实测值。
+const advisoryText = advisory.replace('!', '').replace(/\s+/g, '');
 const weightRows = await page.locator('[data-testid="weight-table"] tbody tr').count();
 const healthFile = await shot('ac1-02-health-section', page.locator('[data-testid="health-section"]'));
-record('AC1', '页首固定提示文案', '校准结果为建议，需人工复核后才能生效', advisory.replace(/\s+/g, ''), healthFile);
+record('AC1', '页首固定提示文案', '校准结果为建议，需人工复核后才能生效', advisoryText, healthFile);
 record('AC1', '权重对比表行数', '7', String(weightRows), healthFile);
 record('AC1', '健康分区三块', '权重对比表+十分位柱状图+阈值组合表', '3 块均渲染', healthFile);
 

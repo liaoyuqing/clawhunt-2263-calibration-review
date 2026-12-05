@@ -10,7 +10,7 @@
 
 ```bash
 npm ci
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5175
 npm test           # vitest，17 个用例
 npm run typecheck  # tsc --noEmit
 npm run build      # tsc --noEmit && vite build
@@ -79,6 +79,20 @@ src/components/WeightCompareTable.test.tsx  3  Δ 为零、置信区间、退化
 ```
 
 `npm test` 结果：`Test Files 4 passed (4)` / `Tests 17 passed (17)`。
+
+### 反向对照
+
+`manual-tests/negative-control.test.tsx` 是一条**故意写错期望**的用例：它断言无 approve 权限的账号
+**能**看到审批按钮。这条用例在 17 个用例之外单独跑，必须**失败**才算证明有效——
+若它通过了，说明能力表压根没生效，前面 AC2 的通过也就不作数。
+
+```bash
+npx vitest run manual-tests/negative-control.test.tsx
+# 预期：Tests 1 failed (1) → AssertionError: expected null not to be null
+```
+
+失败输出的完整记录见 `docs/checks/negative-control.log`。该目录不在 `vitest.config` 的 `include` 里，
+所以 `npm test` 永远是绿的，不会被这条对照污染。
 
 ## 证据与截图
 
