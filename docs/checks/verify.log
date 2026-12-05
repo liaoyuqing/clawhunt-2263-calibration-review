@@ -1,23 +1,26 @@
-﻿# 环境与离线验证（真实命令输出，2026-12-05）
+# 环境与离线验证（真实命令输出，2026-12-05）
 
 ## npx vitest run
 
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ✓ src/lib/format.test.ts (4 tests) 10ms
- ✓ src/components/WeightCompareTable.test.tsx (3 tests) 137ms
- ✓ src/services/calibration.test.ts (5 tests) 495ms
- ✓ src/components/ActionBar.test.tsx (5 tests) 696ms
-   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 512ms
+ ✓ src/lib/format.test.ts (4 tests) 8ms
+ ✓ src/components/WeightCompareTable.test.tsx (3 tests) 139ms
+ ✓ src/services/calibration.test.ts (9 tests) 604ms
+ ✓ src/components/RollbackConfirm.test.tsx (3 tests) 658ms
+   ✓ 回滚门禁 > 影响面未知时只渲染错误态，确认按钮不可点也不会回调 358ms
+ ✓ src/components/ActionBar.test.tsx (5 tests) 670ms
+   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 495ms
 
- Test Files  4 passed (4)
-      Tests  17 passed (17)
-   Start at  10:40:48
-   Duration  23.25s (transform 7.75s, setup 1.01s, collect 18.36s, tests 1.34s, environment 2.99s, prepare 434ms)
+ Test Files  5 passed (5)
+      Tests  24 passed (24)
+   Start at  11:24:32
+   Duration  30.95s (transform 8.63s, setup 1.64s, collect 41.32s, tests 2.08s, environment 5.64s, prepare 891ms)
 
 EXIT=0
 
 ## npx tsc --noEmit
+无任何类型错误输出，退出码：
 EXIT=0
 
 ## npm run build
@@ -30,23 +33,23 @@ transforming...
 ✓ 4467 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                     0.41 kB │ gzip:   0.34 kB
+dist/index.html                     0.41 kB │ gzip:   0.33 kB
 dist/assets/index-CjvwcOnF.css    205.06 kB │ gzip:  22.77 kB
-dist/assets/index-CTdikPSz.js   1,219.38 kB │ gzip: 390.13 kB
+dist/assets/index-CM-uCglM.js   1,220.28 kB │ gzip: 390.49 kB
 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 29.22s
+✓ built in 32.47s
 EXIT=0
 
-## 反向对照（预期失败）
+## 反向对照（预期失败，manual-tests/ 走单独入口）
 
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 63ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 62ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 67ms
+   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 65ms
      → expected null not to be null
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -65,7 +68,7 @@ AssertionError: expected null not to be null
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  10:41:51
-   Duration  23.06s (transform 7.67s, setup 341ms, collect 17.86s, tests 63ms, environment 1.12s, prepare 169ms)
+   Start at  11:25:50
+   Duration  24.64s (transform 8.14s, setup 285ms, collect 19.42s, tests 67ms, environment 1.01s, prepare 184ms)
 
 EXIT=1

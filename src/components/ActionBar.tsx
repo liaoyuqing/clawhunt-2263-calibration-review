@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Dialog, Input, MessagePlugin } from 'tdesign-react';
-import type { Account, Capability, RunDetail } from '../types';
+import type { Account, Capability, RollbackConfirmation, RunDetail } from '../types';
 import { RollbackConfirm } from './RollbackConfirm';
 import { ReviewConclusionForm, type Conclusion } from './ReviewConclusionForm';
 
@@ -36,7 +36,7 @@ interface ActionBarProps {
   onStartShadow: () => Promise<void>;
   onSubmitApproval: () => Promise<void>;
   onApprove: () => Promise<void>;
-  onRollback: () => Promise<void>;
+  onRollback: (confirmation: RollbackConfirmation) => Promise<void>;
 }
 
 export function ActionBar(props: ActionBarProps) {
@@ -101,12 +101,11 @@ export function ActionBar(props: ActionBarProps) {
         runId={detail.id}
         visible={rollbackOpen}
         onClose={() => setRollbackOpen(false)}
-        onConfirm={async () => {
-          await props.onRollback();
+        onConfirm={async (confirmation) => {
+          await props.onRollback(confirmation);
           setRollbackOpen(false);
         }}
       />
     </div>
   );
 }
-

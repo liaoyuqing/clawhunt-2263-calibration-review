@@ -203,8 +203,11 @@ const DETAILS: Record<string, RunDetail> = Object.fromEntries(
   RUN_ROWS.map((item, index) => [item.id, buildDetail(item, index)]),
 );
 
+// 只有已经产出过权重版本的运行才有「可回滚对象」，才有影响面；
+// 排队中或失败的运行没有可回滚的版本，影响面查不到，弹窗与服务层都据此拒绝执行。
 const ROLLBACK_IMPACT: Record<string, RollbackImpact> = {};
 for (const item of RUN_ROWS) {
+  if (item.status !== 'succeeded') continue;
   ROLLBACK_IMPACT[item.id] = {
     run_id: item.id,
     affected_company_count: 37,
@@ -222,4 +225,3 @@ export const mocks = {
   details: DETAILS,
   rollbackImpact: ROLLBACK_IMPACT,
 };
-

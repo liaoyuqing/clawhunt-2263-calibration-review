@@ -1,21 +1,14 @@
-﻿
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ❯ src/components/negative-control.test.tsx (1 test | 1 failed) 61ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 59ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 67ms
+   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 65ms
      → expected null not to be null
 
-node.exe : ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-At line:1 char:1
-+ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npx-cli.js ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  src/components/negative-control.test.tsx > 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮
+ FAIL  manual-tests/negative-control.test.tsx > 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮
 AssertionError: expected null not to be null
- ❯ src/components/negative-control.test.tsx:23:53
+ ❯ manual-tests/negative-control.test.tsx:23:53
      21|       />,
      22|     );
      23|     expect(screen.queryByTestId('approve-btn')).not.toBeNull();
@@ -27,6 +20,7 @@ AssertionError: expected null not to be null
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  10:33:42
-   Duration  24.27s (transform 7.85s, setup 287ms, collect 18.90s, tests 61ms, environment 959ms, prepare 171ms)
+   Start at  11:25:50
+   Duration  24.64s (transform 8.14s, setup 285ms, collect 19.42s, tests 67ms, environment 1.01s, prepare 184ms)
 
+EXIT=1

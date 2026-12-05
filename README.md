@@ -11,7 +11,7 @@
 ```bash
 npm ci
 npm run dev        # http://localhost:5175
-npm test           # vitest，17 个用例
+npm test           # vitest，24 个用例
 npm run typecheck  # tsc --noEmit
 npm run build      # tsc --noEmit && vite build
 ```
@@ -60,9 +60,23 @@ npm run build      # tsc --noEmit && vite build
 先请求影响面，拿到 `affected_company_count` 才渲染正文；取不到就只显示错误并关闭执行入口，
 宁可弹不出来，也不放行一个没有数字的确认框。
 
-- 大号橙色数字给出受影响企业数，同句给出涉及运行次数。
-- 必须手工勾选「我已知悉影响范围」才解锁确认按钮。
+门禁写成三个具名状态（`RollbackConfirm.tsx:38-41`），不用三元表达式堆优先级：
+
+```ts
+const impactKnown = impact !== null;
+const affectedCompanies = impactKnown ? impact.affected_company_count : null;
+const needsAck = affectedCompanies !== null && affectedCompanies > 0;
+const confirmDisabled = !impactKnown || (needsAck && !ack);
+```
+
+- 影响面**未知**：确认按钮恒为禁用，宁可让入口关着，也不承认一个没有数字的回滚。
+- 影响面已知且 **> 0**：大号橙色数字给出受影响企业数，同句给出涉及运行次数，必须手工勾选才解锁。
+- 影响面已知且 **= 0**：不渲染勾选框，文案明说「本次回滚不影响任何企业」后可直接确认。
 - 作用范围取自 `scope_label`，说明回滚作用在哪个维度上。
+
+前端禁用只是第一道门。`rollbackRun`（`src/services/calibration.ts:134`）要求调用方回执
+`{ acknowledged: true, impact_company_count }`，缺确认、缺影响面、企业数对不上都抛 409，
+所以绕过 DOM 直接调服务函数同样会被拒（见 `calibration.test.ts` 的「回滚的服务层兜底」4 例）。
 
 ## 图表
 
@@ -73,17 +87,18 @@ ECharts 5（`echarts/core` + 按需注册）。`EChart` 组件在拿不到 2D �
 
 ```
 src/lib/format.test.ts             4  数值格式化：差值退化、百分比、千分位、天数取整
-src/services/calibration.test.ts   5  mock 服务：筛选、区间、403、权限注入、不存在 id
+src/services/calibration.test.ts   9  mock 服务 5 + 回滚服务层兜底 4
+src/components/RollbackConfirm.test.tsx  3  门禁三态：未知 / >0 必须勾选 / =0 免勾选
 src/components/ActionBar.test.tsx  5  能力表 4 + 回滚二次确认 1
 src/components/WeightCompareTable.test.tsx  3  Δ 为零、置信区间、退化标记
 ```
 
-`npm test` 结果：`Test Files 4 passed (4)` / `Tests 17 passed (17)`。
+`npm test` 结果：`Test Files 5 passed (5)` / `Tests 24 passed (24)`。
 
 ### 反向对照
 
 `manual-tests/negative-control.test.tsx` 是一条**故意写错期望**的用例：它断言无 approve 权限的账号
-**能**看到审批按钮。这条用例在 17 个用例之外单独跑，必须**失败**才算证明有效——
+**能**看到审批按钮。这条用例在 24 个用例之外单独跑，必须**失败**才算证明有效——
 若它通过了，说明能力表压根没生效，前面 AC2 的通过也就不作数。
 
 ```bash
@@ -124,4 +139,3 @@ docs/             截图、断言日志、录屏
 
 页面里的会员企业、权重、指标全部为虚构演示数据，与任何真实客户无关。
 接口由 `src/services/` 下的 mock 提供，替换这一层即可对接真实后端，页面组件无需改动。
-

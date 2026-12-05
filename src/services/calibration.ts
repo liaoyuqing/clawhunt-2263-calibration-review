@@ -3,6 +3,7 @@ import type {
   Account,
   Capability,
   ReviewRecord,
+  RollbackConfirmation,
   RollbackImpact,
   RunDetail,
   RunListItem,
@@ -130,10 +131,24 @@ export async function approveRun(id: string, account: Account): Promise<RunDetai
   return delay(detail);
 }
 
-export async function rollbackRun(id: string, account: Account): Promise<RunDetail> {
+export async function rollbackRun(
+  id: string,
+  account: Account,
+  confirmation: RollbackConfirmation,
+): Promise<RunDetail> {
   requireCapability(account, 'rollback');
   const detail = mocks.details[id];
   if (!detail) throw new Error('运行不存在');
+  // 服务层兜底：前端门禁只是第一道，绕过 DOM 直接调用也必须被拒。
+  const impact = mocks.rollbackImpact[id];
+  if (!impact) throw new Error('409 回滚需先确认影响面：影响范围评估结果缺失');
+  if (!confirmation || confirmation.acknowledged !== true) {
+    throw new Error('409 回滚需先确认影响面：缺少人工确认');
+  }
+  if (confirmation.impact_company_count !== impact.affected_company_count) {
+    throw new Error(
+      `409 回滚需先确认影响面：提交的企业数 ${confirmation.impact_company_count} 与评估结果 ${impact.affected_company_count} 不一致`,
+    );
+  }
   return delay(detail);
 }
-

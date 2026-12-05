@@ -123,8 +123,8 @@ export function RunDetailPage({ account }: { account: Account }) {
         refresh({ review: next.review });
         MessagePlugin.success('审批已通过');
       }}
-      onRollback={async () => {
-        await rollbackRun(id, account);
+      onRollback={async (confirmation) => {
+        await rollbackRun(id, account, confirmation);
         MessagePlugin.success('已提交回滚');
         load();
       }}
@@ -240,4 +240,3 @@ export function RunDetailPage({ account }: { account: Account }) {
     </AppShell>
   );
 }
-

@@ -113,10 +113,14 @@ export interface RollbackImpact {
   scope_label: string;
 }
 
+export interface RollbackConfirmation {
+  acknowledged: boolean;
+  impact_company_count: number;
+}
+
 export interface Account {
   id: string;
   name: string;
   role: string;
   permissions: Capability[];
 }
-
