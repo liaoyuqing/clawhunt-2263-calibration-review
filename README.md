@@ -87,11 +87,12 @@ src/components/WeightCompareTable.test.tsx  3  Δ 为零、置信区间、退化
 若它通过了，说明能力表压根没生效，前面 AC2 的通过也就不作数。
 
 ```bash
-npx vitest run manual-tests/negative-control.test.tsx
+npx vitest run --config vitest.negative.config.ts
 # 预期：Tests 1 failed (1) → AssertionError: expected null not to be null
 ```
 
-失败输出的完整记录见 `docs/checks/negative-control.log`。该目录不在 `vitest.config` 的 `include` 里，
+失败输出的完整记录见 `docs/checks/verify.log` 末节与 `docs/checks/negative-control.log`。
+`manual-tests/` 不在主配置 `vite.config.ts` 的 `include`（`src/**/*.test.{ts,tsx}`）里，
 所以 `npm test` 永远是绿的，不会被这条对照污染。
 
 ## 证据与截图

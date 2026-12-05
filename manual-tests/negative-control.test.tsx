@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ActionBar } from './ActionBar';
-import { mocks } from '../mocks/data';
+import { ActionBar } from '../src/components/ActionBar';
+import { mocks } from '../src/mocks/data';
 
 // 反向对照（故意写错的期望，用来证明这套断言真的会变红）。
 // 无 approve 权限的账号本应看不到审批按钮；这里断言它「看得到」，

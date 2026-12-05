@@ -26,7 +26,10 @@
   },
   "include": [
     "src",
+    "manual-tests",
     "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.negative.config.ts",
     "vitest.setup.ts"
   ]
 }
