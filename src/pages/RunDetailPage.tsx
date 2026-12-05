@@ -102,7 +102,6 @@ export function RunDetailPage({ account }: { account: Account }) {
   const actions = detail ? (
     <ActionBar
       detail={detail}
-      account={account}
       onReview={onReview}
       onCreateVersion={async (label) => {
         const result = await createVersion(id, account, label);
@@ -212,7 +211,7 @@ export function RunDetailPage({ account }: { account: Account }) {
           >
             <ShadowSection
               shadow={detail.shadow}
-              canStart={detail.permissions.includes('shadow:start')}
+              canStart={detail.actions.shadow}
               onStart={async () => {
                 const next = await startShadow(id, account);
                 refresh({ shadow: next.shadow });

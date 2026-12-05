@@ -98,13 +98,26 @@ export interface ReviewRecord {
   reviewed_at: string | null;
 }
 
+// 服务端裁剪后的动作矩阵：只回答「这个账号在这条运行上能做哪几件事」。
+// 未通过裁剪的动作是 false，前端拿不到「你不该有」的能力名，也无从推断。
+export interface RunActions {
+  review: boolean;
+  version: boolean;
+  shadow: boolean;
+  submit: boolean;
+  approve: boolean;
+  rollback: boolean;
+}
+
 export interface RunDetail extends RunListItem {
-  permissions: Capability[];
+  actions: RunActions;
   health: { weights: WeightRow[]; deciles: DecileRow[]; thresholds: ThresholdRow[] };
   match: { metrics: MetricRow[]; exposure: ExposureRow[]; k: number };
   shadow: ShadowState;
   review: ReviewRecord;
 }
+
+export type RunDetailBase = Omit<RunDetail, 'actions'>;
 
 export interface RollbackImpact {
   run_id: string;
@@ -118,9 +131,14 @@ export interface RollbackConfirmation {
   impact_company_count: number;
 }
 
+// 前端只拿得到身份三件套：能力不进前端状态，避免“能读到自己没有的能力”。
 export interface Account {
   id: string;
   name: string;
   role: string;
-  permissions: Capability[];
+}
+
+// 服务端会话记录：能力只存在于 mock 服务层（src/services），不随账号对象下发。
+export interface AccountRecord extends Account {
+  capabilities: Capability[];
 }

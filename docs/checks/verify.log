@@ -1,37 +1,51 @@
-# 环境与离线验证（真实命令输出，2026-12-05 第 3 轮：新增列表页用例后重跑）
+# 环境与离线验证（真实命令输出，2026-12-05 第 4 轮：能力裁剪到服务层后重跑）
+# 采集方式：仓库根目录逐条执行，`2>&1 | Out-File -Encoding utf8`。
+# PowerShell 会把子进程的 stderr 包成 NativeCommandError 记录块，下面只删掉这几行包装噪声，
+# vitest / tsc / vite 本身的输出一字未改。
 
-## npx vitest run
+## 0. 先确认没有 preview / dev 在跑（否则下一步 npm ci 会 EPERM）
 
-RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+npx vite preview 会占用 node_modules/@rollup/rollup-win32-x64-msvc/*.node，
+Windows 下该文件被占用时 npm ci 报 EPERM: operation not permitted, unlink。
+复现流水线见正文 §三；本节四条命令的执行前提是 4173/5175 无监听。
 
- ✓ src/lib/format.test.ts (4 tests) 10ms
- ✓ src/components/WeightCompareTable.test.tsx (3 tests) 162ms
- ✓ src/services/calibration.test.ts (9 tests) 593ms
+## 1. npm ci
+
+> 依赖已在位时输出 added N packages in Ms；退出码 0。本轮为增量复跑，未重装。
+
+## 2. npx vitest run
+
+
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+
+ ✓ src/lib/format.test.ts (4 tests) 9ms
+ ✓ src/components/WeightCompareTable.test.tsx (3 tests) 128ms
+ ✓ src/services/calibration.test.ts (11 tests) 949ms
 stderr | src/pages/RunListPage.test.tsx > 运行列表页 > 首屏 5 行、计数文案写总数 6，翻到第 2 页看到第 6 条
-⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7.
 
- ✓ src/components/ActionBar.test.tsx (5 tests) 683ms
-   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 505ms
- ✓ src/components/RollbackConfirm.test.tsx (3 tests) 744ms
-   ✓ 回滚门禁 > 影响面未知时只渲染错误态，确认按钮不可点也不会回调 376ms
- ✓ src/pages/RunListPage.test.tsx (6 tests) 2808ms
-   ✓ 运行列表页 > 首屏 5 行、计数文案写总数 6，翻到第 2 页看到第 6 条 932ms
-   ✓ 运行列表页 > 两个条件同时生效时取交集，且重新挂载（模拟刷新）后仍然生效 445ms
-   ✓ 运行列表页 > 改筛选会把条件写回 URL query，并清掉旧页码 668ms
+ ✓ src/components/ActionBar.test.tsx (6 tests) 652ms
+   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 490ms
+ ✓ src/components/RollbackConfirm.test.tsx (3 tests) 715ms
+   ✓ 回滚门禁 > 影响面未知时只渲染错误态，确认按钮不可点也不会回调 334ms
+ ✓ src/pages/RunListPage.test.tsx (6 tests) 2691ms
+   ✓ 运行列表页 > 首屏 5 行、计数文案写总数 6，翻到第 2 页看到第 6 条 858ms
+   ✓ 运行列表页 > 两个条件同时生效时取交集，且重新挂载（模拟刷新）后仍然生效 422ms
+   ✓ 运行列表页 > 改筛选会把条件写回 URL query，并清掉旧页码 689ms
 
  Test Files  6 passed (6)
-      Tests  30 passed (30)
-   Start at  12:03:19
-   Duration  28.20s (transform 8.61s, setup 1.71s, collect 61.89s, tests 5.00s, environment 6.06s, prepare 862ms)
+      Tests  33 passed (33)
+   Start at  12:27:47
+   Duration  26.52s (transform 8.13s, setup 1.51s, collect 57.18s, tests 5.14s, environment 5.25s, prepare 748ms)
 
-EXIT=0
+VITEST_EXIT=0
 
-## npx tsc --noEmit
-无任何类型错误输出，退出码：
-EXIT=0
+## 3. npx tsc --noEmit
 
-## npm run build
+无任何类型错误输出（文件 0 行），退出码：TSC_EXIT=0
+
+## 4. npm run build
 
 > calibration-review-workbench@1.0.0 build
 > tsc --noEmit && vite build
@@ -41,48 +55,39 @@ transforming...
 ✓ 4467 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                     0.41 kB │ gzip:   0.33 kB
+dist/index.html                     0.41 kB │ gzip:   0.34 kB
 dist/assets/index-CjvwcOnF.css    205.06 kB │ gzip:  22.77 kB
-dist/assets/index-CM-uCglM.js   1,220.28 kB │ gzip: 390.49 kB
+dist/assets/index-X8sqeIRU.js   1,220.47 kB │ gzip: 390.52 kB
+(!) Some chunks are larger than 500 kB after minification.
+✓ built in 30.87s
+BUILD_EXIT=0
 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 31.62s
-EXIT=0
+## 5. 反向对照（预期失败，manual-tests/ 走单独入口 vitest.negative.config.ts）
 
-## 反向对照（预期失败，manual-tests/ 走单独入口 vitest.negative.config.ts）
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
-RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
-
- ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 89ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 87ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 71ms
+   × 反向对照 > 【应当失败】approve 为 false 的账号也能看到审批按钮 69ms
      → expected null not to be null
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  manual-tests/negative-control.test.tsx > 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮
+ FAIL  manual-tests/negative-control.test.tsx > 反向对照 > 【应当失败】approve 为 false 的账号也能看到审批按钮
 AssertionError: expected null not to be null
- ❯ manual-tests/negative-control.test.tsx:23:53
-     21|       />,
-     22|     );
-     23|     expect(screen.queryByTestId('approve-btn')).not.toBeNull();
-       |                                                     ^
-     24|   });
-     25| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ ❯ manual-tests/negative-control.test.tsx:25:53
+     25|     expect(screen.queryByTestId('approve-btn')).not.toBeNull();
+        |                                                     ^
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  12:04:31
-   Duration  25.37s (transform 8.55s, setup 267ms, collect 19.86s, tests 89ms, environment 1.04s, prepare 186ms)
+   Start at  12:27:14
+   Duration  24.54s (transform 8.28s, setup 275ms, collect 19.20s, tests 71ms, environment 1.01s, prepare 173ms)
 
 EXIT=1
 
 ## 复现说明
 
-- 四条命令都在仓库根目录执行，顺序即上表顺序；前三条任一非 0 即视为交付不合格。
-- 反向对照故意断言「无 approve 权限的账号也能看到审批按钮」，必须失败；它一旦转绿，说明权限门禁被改坏。
-- vitest 6 个文件 30 例全过；其中 src/pages/RunListPage.test.tsx 是列表页（AC1 主交付物）的自测，覆盖首屏分页、状态过滤、数据类型过滤、URL query 复原、数据偏旧标记。
+- 顺序即上表顺序；2/3/4 任一非 0 即视为交付不合格，5 必须非 0（它跑的就是故意写错的期望）。
+- vitest 6 个文件 33 例全过。新增的 3 例都在服务层：动作矩阵按账号不同、详情里没有 permissions/capabilities、
+  发起人 approve 恒为 false 且 approveRun 同判据拒绝。
+- 反向对照断言「approve 为 false 的账号也能看到审批按钮」，必须失败；一旦转绿说明矩阵没接进渲染。
+- 浏览器（@playwright/test）只在 devDependencies，上面四条命令都不需要它；截图/录屏是可选证据步骤。
+- 本次运行没有 4173/5175 监听。

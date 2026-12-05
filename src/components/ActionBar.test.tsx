@@ -3,24 +3,30 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ActionBar, resolveActions } from './ActionBar';
 import { mocks } from '../mocks/data';
-import type { Account, Capability, RunDetail } from '../types';
+import type { Account, RunActions, RunDetail } from '../types';
 
-function makeDetail(permissions: Capability[], overrides: Partial<RunDetail> = {}): RunDetail {
-  const base = mocks.details['run-1121'];
-  return { ...base, permissions, ...overrides };
+// 详情里的 actions 就是服务端裁剪后的投影，测试按「服务端会给出什么」直接构造，
+// 不经过 UI 去拼权限——那正是这轮要证明前端做不到的事。
+function makeActions(overrides: Partial<RunActions> = {}): RunActions {
+  return { review: false, version: false, shadow: false, submit: false, approve: false, rollback: false, ...overrides };
 }
 
-function makeAccount(permissions: Capability[], id = 'u-3001'): Account {
-  return { id, name: '测试账号', role: 'reviewer', permissions };
+function makeDetail(actions: Partial<RunActions>, overrides: Partial<RunDetail> = {}): RunDetail {
+  const base = mocks.details['run-1121'];
+  return { ...base, actions: makeActions(actions), ...overrides };
+}
+
+// 前端账号只有身份三件套：能力不在这个对象上，所以组件也无从读。
+function makeAccount(id = 'u-3001'): Account {
+  return { id, name: '测试账号', role: 'reviewer' };
 }
 
 const noop = async () => {};
 
-function renderBar(detail: RunDetail, account: Account, onRollback: () => Promise<void> = noop) {
+function renderBar(detail: RunDetail, onRollback: () => Promise<void> = noop) {
   return render(
     <ActionBar
       detail={detail}
-      account={account}
       onReview={noop}
       onCreateVersion={noop}
       onStartShadow={noop}
@@ -38,12 +44,12 @@ function expectDisabled(button: HTMLElement) {
   expect(button.getAttribute('disabled')).toBe('');
 }
 
-describe('能力表', () => {
-  it('只有 review 与 version:create 时，审批与回滚都不进入 DOM', () => {
-    const account = makeAccount(['review', 'version:create']);
-    const flags = resolveActions(makeDetail(['review', 'version:create']), account);
+describe('动作矩阵', () => {
+  it('矩阵只给 review 与 version 时，审批与回滚都不进入 DOM', () => {
+    const detail = makeDetail({ review: true, version: true });
+    const flags = resolveActions(detail);
     expect(flags).toEqual({ review: true, version: true, shadow: false, submit: false, approve: false, rollback: false });
-    renderBar(makeDetail(['review', 'version:create']), account);
+    renderBar(detail);
     expect(screen.getByRole('button', { name: '填写复核结论' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '从候选创建权重版本' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '审批' })).toBeNull();
@@ -51,30 +57,36 @@ describe('能力表', () => {
     expect(screen.getByTestId('approve-missing-note')).toBeInTheDocument();
   });
 
-  it('有 approve 权限但不是发起人时，审批按钮可见', () => {
-    const account = makeAccount(['review', 'approve'], 'u-3002');
-    const flags = resolveActions(makeDetail(['review', 'approve']), account);
-    expect(flags.approve).toBe(true);
-    renderBar(makeDetail(['review', 'approve']), account);
+  it('approve 为 true 时审批按钮可见，无需前端再判断是不是发起人', () => {
+    const detail = makeDetail({ review: true, approve: true });
+    expect(resolveActions(detail).approve).toBe(true);
+    renderBar(detail);
     expect(screen.getByTestId('approve-btn')).toBeInTheDocument();
   });
 
-  it('发起人本人即使有 approve 也不渲染审批按钮（职责分离）', () => {
-    const account = makeAccount(['review', 'approve'], 'u-3001');
-    const flags = resolveActions(makeDetail(['review', 'approve']), account);
-    expect(flags.approve).toBe(false);
-    renderBar(makeDetail(['review', 'approve']), account);
+  it('发起人拿到的 approve 已被服务端置为 false，组件不渲染审批按钮', () => {
+    // run-1121 的发起人是 u-3001：服务端对他的 approve 一定算成 false
+    const detail = makeDetail({ review: true, approve: false });
+    expect(detail.initiator_id).toBe('u-3001');
+    expect(resolveActions(detail).approve).toBe(false);
+    renderBar(detail);
     expect(screen.queryByTestId('approve-btn')).toBeNull();
   });
 
-  it('启动影子运行的按钮只在未启动且有权限时出现', () => {
+  it('启动影子运行的按钮只在未启动且矩阵允许时出现', () => {
     const notStarted = { ...mocks.details['run-1123'].shadow };
-    const withPerm = resolveActions(makeDetail(['shadow:start'], { shadow: notStarted }), makeAccount(['shadow:start']));
-    const withoutPerm = resolveActions(makeDetail(['review'], { shadow: notStarted }), makeAccount(['review']));
-    expect(withPerm.shadow).toBe(true);
-    expect(withoutPerm.shadow).toBe(false);
-    renderBar(makeDetail(['review'], { shadow: notStarted }), makeAccount(['review']));
+    const allowed = makeDetail({ shadow: true }, { shadow: notStarted });
+    const denied = makeDetail({ review: true }, { shadow: notStarted });
+    expect(resolveActions(allowed).shadow).toBe(true);
+    expect(resolveActions(denied).shadow).toBe(false);
+    renderBar(denied);
     expect(screen.queryByRole('button', { name: '启动影子运行' })).toBeNull();
+  });
+
+  it('账号对象上没有 capabilities 字段，页面读不到自己的能力清单', () => {
+    const account = makeAccount();
+    expect(Object.keys(account)).toEqual(['id', 'name', 'role']);
+    expect((account as unknown as { capabilities?: unknown }).capabilities).toBeUndefined();
   });
 });
 
@@ -82,7 +94,7 @@ describe('回滚二次确认', () => {
   it('弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用', async () => {
     const user = userEvent.setup();
     const onRollback = vi.fn(async () => {});
-    renderBar(makeDetail(['rollback']), makeAccount(['rollback']), onRollback);
+    renderBar(makeDetail({ rollback: true }), onRollback);
 
     await user.click(screen.getByTestId('rollback-btn'));
     await waitFor(() => expect(screen.getByTestId('rollback-impact')).toBeInTheDocument());
@@ -104,4 +116,3 @@ describe('回滚二次确认', () => {
     await waitFor(() => expect(onRollback).toHaveBeenCalledTimes(1));
   });
 });
-

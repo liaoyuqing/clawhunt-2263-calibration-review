@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { approveRun, fetchRuns, fetchRun, rollbackRun } from './calibration';
+import { listAccounts, resolveAccount } from './session';
 import { mocks } from '../mocks/data';
 import type { RollbackConfirmation } from '../types';
 
@@ -27,11 +28,39 @@ describe('mock 服务层', () => {
     await expect(rollbackRun('run-1121', reviewer, goodConfirmation)).rejects.toThrow('403 无权限执行 rollback');
   });
 
-  it('权限由账号注入，同一运行对不同账号给出不同能力表', async () => {
+  it('能力在服务层裁剪成布尔矩阵：同一运行对不同账号给出不同动作集', async () => {
     const asReviewer = await fetchRun('run-1121', reviewer);
     const asApprover = await fetchRun('run-1121', approver);
-    expect(asReviewer.permissions).toEqual(['review']);
-    expect(asApprover.permissions).toContain('approve');
+    expect(asReviewer.actions).toEqual({ review: true, version: false, shadow: false, submit: false, approve: false, rollback: false });
+    expect(asApprover.actions.approve).toBe(true);
+    expect(asApprover.actions.rollback).toBe(true);
+  });
+
+  it('下发给前端的能力只有布尔值：详情里既没有能力名也没有账号能力清单', async () => {
+    const detail = await fetchRun('run-1121', approver);
+    const keys = Object.keys(detail);
+    expect(keys).not.toContain('permissions');
+    expect(keys).toContain('actions');
+    // 矩阵的键是动作，不是能力名：有 rollback 的人读不出 approve 是否存在
+    expect(Object.keys(detail.actions)).toEqual(['review', 'version', 'shadow', 'submit', 'approve', 'rollback']);
+    expect(Object.values(detail.actions).every((value) => typeof value === 'boolean')).toBe(true);
+    // 下发给页面的账号只有身份三件套，能力留在服务端会话记录里
+    expect(listAccounts().map((item) => Object.keys(item))).toEqual([['id', 'name', 'role'], ['id', 'name', 'role'], ['id', 'name', 'role']]);
+    expect(Object.keys(resolveAccount('?as=u-3002'))).toEqual(['id', 'name', 'role']);
+    // 而服务端自己的会话记录上仍然有能力清单（前端摸不到这一层）
+    expect(approver.capabilities).toContain('approve');
+  });
+
+  it('审批准入与职责分离同源：发起人自己的运行 approve 恒为 false，直接调也拦', async () => {
+    // run-1122 由 u-3002 发起，而 u-3002 恰是有 approve 能力的账号
+    const own = await fetchRun('run-1122', approver);
+    expect(own.initiator_id).toBe('u-3002');
+    expect(own.actions.approve).toBe(false);
+    await expect(approveRun('run-1122', approver)).rejects.toThrow('409 职责分离：发起人不能审批自己发起的校准');
+    // 别人发起的运行，同一个账号 approve 为 true，且能通过服务层
+    const other = await fetchRun('run-1121', approver);
+    expect(other.actions.approve).toBe(true);
+    await expect(approveRun('run-1121', approver)).resolves.toBeTruthy();
   });
 
   it('不存在的运行 id 给出中文错误而不是空页面', async () => {

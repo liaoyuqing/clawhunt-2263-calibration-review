@@ -1,36 +1,18 @@
 import { useState } from 'react';
 import { Button, Dialog, Input, MessagePlugin } from 'tdesign-react';
-import type { Account, Capability, RollbackConfirmation, RunDetail } from '../types';
+import type { RollbackConfirmation, RunActions, RunDetail } from '../types';
 import { RollbackConfirm } from './RollbackConfirm';
 import { ReviewConclusionForm, type Conclusion } from './ReviewConclusionForm';
 
-export interface ActionFlags {
-  review: boolean;
-  version: boolean;
-  shadow: boolean;
-  submit: boolean;
-  approve: boolean;
-  rollback: boolean;
-}
-
-// 能力表是唯一的渲染依据：没有对应 capability 的动作整块不进入 DOM，
+// 渲染只看服务端下发的动作矩阵：没有授权的动作整块不进入 DOM，
 // 而不是渲染成 disabled——避免无权限账号看到不该看到的入口。
-export function resolveActions(detail: RunDetail, account: Account): ActionFlags {
-  const own = (capability: Capability) => detail.permissions.includes(capability);
-  const isInitiator = detail.initiator_id === account.id;
-  return {
-    review: own('review'),
-    version: own('version:create'),
-    shadow: own('shadow:start'),
-    submit: own('submit'),
-    approve: own('approve') && !isInitiator,
-    rollback: own('rollback'),
-  };
+// 职责分离（发起人不能审批）也已经在服务端算进 approve，前端不做任何角色判断。
+export function resolveActions(detail: RunDetail): RunActions {
+  return { ...detail.actions };
 }
 
 interface ActionBarProps {
   detail: RunDetail;
-  account: Account;
   onReview: (payload: { conclusion: Conclusion; note: string }) => Promise<void>;
   onCreateVersion: (label: string) => Promise<void>;
   onStartShadow: () => Promise<void>;
@@ -40,8 +22,8 @@ interface ActionBarProps {
 }
 
 export function ActionBar(props: ActionBarProps) {
-  const { detail, account } = props;
-  const flags = resolveActions(detail, account);
+  const { detail } = props;
+  const flags = resolveActions(detail);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
   const [versionLabel, setVersionLabel] = useState('v2026.11.26-1');

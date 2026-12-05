@@ -1,12 +1,12 @@
 import type {
-  Account,
+  AccountRecord,
   Capability,
   DecileRow,
   ExposureRow,
   MetricRow,
   ReviewRecord,
   RollbackImpact,
-  RunDetail,
+  RunDetailBase,
   RunListItem,
   RunType,
   ShadowPoint,
@@ -14,28 +14,30 @@ import type {
   WeightRow,
 } from '../types';
 
-const ACCOUNTS: Account[] = [
+// 能力只挂服务端的会话记录上（AccountRecord），不挂下发给前端的 Account：
+// 前端能看到的只有 id / name / role，扒开 store 也读不到自己有没有 approve。
+const ACCOUNT_RECORDS: AccountRecord[] = [
   {
     id: 'u-3001',
     name: '林可（算法运营）',
     role: 'reviewer',
-    permissions: ['review', 'version:create', 'shadow:start', 'submit', 'rollback'],
+    capabilities: ['review', 'version:create', 'shadow:start', 'submit', 'rollback'],
   },
   {
     id: 'u-3002',
     name: '周珩（校准负责人）',
     role: 'approver',
-    permissions: ['review', 'version:create', 'shadow:start', 'submit', 'approve', 'rollback'],
+    capabilities: ['review', 'version:create', 'shadow:start', 'submit', 'approve', 'rollback'],
   },
   {
     id: 'u-3003',
     name: '许澄（风控复核）',
     role: 'viewer',
-    permissions: ['review'],
+    capabilities: ['review'],
   },
 ];
 
-const DEFAULT_ACCOUNT = ACCOUNTS[0];
+const DEFAULT_RECORD = ACCOUNT_RECORDS[0];
 
 const RUN_ROWS: RunListItem[] = [
   {
@@ -174,10 +176,10 @@ const REVIEW: ReviewRecord = {
   reviewed_at: null,
 };
 
-function buildDetail(item: RunListItem, granularity: number): RunDetail {
+// mock 服务端持有的完整详情：不含任何账号相关字段，能力在返回前才被裁剪出来。
+function buildDetail(item: RunListItem, granularity: number): RunDetailBase {
   return {
     ...item,
-    permissions: DEFAULT_ACCOUNT.permissions,
     health: {
       weights: WEIGHTS.map((row) => ({
         ...row,
@@ -199,7 +201,7 @@ function buildDetail(item: RunListItem, granularity: number): RunDetail {
   };
 }
 
-const DETAILS: Record<string, RunDetail> = Object.fromEntries(
+const DETAILS: Record<string, RunDetailBase> = Object.fromEntries(
   RUN_ROWS.map((item, index) => [item.id, buildDetail(item, index)]),
 );
 
@@ -219,8 +221,8 @@ for (const item of RUN_ROWS) {
 export type { RunType, Capability };
 
 export const mocks = {
-  accounts: ACCOUNTS,
-  defaultAccount: DEFAULT_ACCOUNT,
+  accounts: ACCOUNT_RECORDS,
+  defaultAccount: DEFAULT_RECORD,
   runs: RUN_ROWS,
   details: DETAILS,
   rollbackImpact: ROLLBACK_IMPACT,

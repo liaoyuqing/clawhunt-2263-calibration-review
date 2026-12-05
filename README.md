@@ -11,7 +11,7 @@
 ```bash
 npm ci
 npm run dev        # http://localhost:5175
-npm test           # vitest，30 个用例
+npm test           # vitest，33 个用例
 npm run typecheck  # tsc --noEmit
 npm run build      # tsc --noEmit && vite build
 ```
@@ -26,7 +26,7 @@ npm run build      # tsc --noEmit && vite build
 
 `?as=u-3001|u-3002|u-3003` 可切换当前账号（不带参数时读 localStorage，默认 u-3001）。
 
-| 账号 | 权限 | 用途 |
+| 账号 | 服务端能力（不下发给前端） | 用途 |
 | --- | --- | --- |
 | u-3001 林可 | review, version:create, shadow:start, submit, rollback | 发起人本人，看不到审批 |
 | u-3002 周珩 | 同上 + approve | 审批人，能看到审批 |
@@ -44,13 +44,23 @@ npm run build      # tsc --noEmit && vite build
 - **操作区**：按能力表渲染。没有对应 capability 的动作**整块不进入 DOM**，不是渲染成 disabled ——
   这样无权限账号即使扒开 DOM 也拿不到入口，服务层还会再拦一次（403）。
 
-## 权限与职责分离
+## 权限与职责分离：裁剪在服务层，前端只是投影
 
-`resolveActions`（`src/components/ActionBar.tsx:18`）是唯一的渲染依据：
+能力不进前端状态。下发给页面的账号对象只有 `id / name / role`（`src/types.ts:135`），
+能力清单留在服务端的会话记录 `AccountRecord.capabilities` 上，只有 `src/services/session.ts`
+的 `capabilitiesOf(accountId)` 读得到，页面拿不到这个函数的返回。
 
-- 逐项读 `detail.permissions`；服务层把账号权限注入到 detail 上，UI 不自己判断角色字符串。
-- 审批按钮额外要求 `detail.initiator_id !== account.id` —— 自己发起的校准不能自己批。
-- 无 approve 权限时，原位置留一行说明「审批入口仅对具备审批权限且非发起人的账号显示」，
+`actionsFor`（`src/services/calibration.ts:71`）在服务层把能力裁剪成一条运行动作矩阵
+`RunActions`（`src/types.ts:103`）：
+
+`resolveActions`（`src/components/ActionBar.tsx:10`）只做一次浅拷贝，逐项读 `detail.actions`：
+
+- 矩阵里 false 的动作整块不进入 DOM，不是渲染成 disabled —— 扒开 DOM 也拿不到入口。
+- 前端没有任何角色字符串判断，也没有 `capabilities` 可读：一个有 rollback 的账号
+  从状态里读不出自己有没有 approve，甚至读不出自己是不是被职责分离挡掉了审批。
+- 职责分离在服务端算：`approve: has('approve') && detail.initiator_id !== account.id`，
+  `approveRun` 用同一判据二次校验，绕开按钮直接调抛 409。
+- 无 approve 时，原位置留一行说明「审批入口仅对具备审批权限且非发起人的账号显示」，
   而不是让布局塌掉，也让审阅者知道这里本该有什么。
 
 ## 回滚为什么要二次确认
@@ -87,19 +97,19 @@ ECharts 5（`echarts/core` + 按需注册）。`EChart` 组件在拿不到 2D �
 
 ```
 src/lib/format.test.ts             4  数值格式化：差值退化、百分比、千分位、天数取整
-src/services/calibration.test.ts   9  mock 服务 5 + 回滚服务层兜底 4
+src/services/calibration.test.ts  11  mock 服务 7 + 回滚服务层兜底 4
 src/components/RollbackConfirm.test.tsx  3  门禁三态：未知 / >0 必须勾选 / =0 免勾选
-src/components/ActionBar.test.tsx  5  能力表 4 + 回滚二次确认 1
+src/components/ActionBar.test.tsx  6  动作矩阵 5 + 回滚二次确认 1
 src/components/WeightCompareTable.test.tsx  3  Δ 为零、置信区间、退化标记
 src/pages/RunListPage.test.tsx     6  列表页：分页、状态/数据类型过滤、URL query 复原、偏旧标记
 ```
 
-`npm test` 结果：`Test Files 6 passed (6)` / `Tests 30 passed (30)`。
+`npm test` 结果：`Test Files 6 passed (6)` / `Tests 33 passed (33)`。
 
 ### 反向对照
 
 `manual-tests/negative-control.test.tsx` 是一条**故意写错期望**的用例：它断言无 approve 权限的账号
-**能**看到审批按钮。这条用例在 30 个用例之外单独跑，必须**失败**才算证明有效——
+**能**看到审批按钮。这条用例在 33 个用例之外单独跑，必须**失败**才算证明有效——
 若它通过了，说明能力表压根没生效，前面 AC2 的通过也就不作数。
 
 ```bash
