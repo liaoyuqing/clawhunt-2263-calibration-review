@@ -1,33 +1,36 @@
-# 反向对照：故意断言错误事实，必须失败（2026-12-05 第 3 轮）
-# 命令：npx vitest run --config vitest.negative.config.ts
+# 反向对照（预期失败）：manual-tests/negative-control.test.tsx
+# 断言「approve 为 false 的账号也能看到审批按钮」，必须失败才算证明动作矩阵接进了渲染。
+# 采集：仓库根目录 npx vitest run --config vitest.negative.config.ts
 
-RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 89ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 87ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 71ms
+   × 反向对照 > 【应当失败】approve 为 false 的账号也能看到审批按钮 69ms
      → expected null not to be null
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  manual-tests/negative-control.test.tsx > 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮
+ FAIL  manual-tests/negative-control.test.tsx > 反向对照 > 【应当失败】approve 为 false 的账号也能看到审批按钮
 AssertionError: expected null not to be null
- ❯ manual-tests/negative-control.test.tsx:23:53
-     21|       />,
-     22|     );
-     23|     expect(screen.queryByTestId('approve-btn')).not.toBeNull();
-       |                                                     ^
-     24|   });
-     25| });
+ ❯ manual-tests/negative-control.test.tsx:25:53
+     23|       />,
+     24|     );
+     25|     expect(screen.queryByTestId('approve-btn')).not.toBeNull();
+        |                                                     ^
+     26|   });
+     27| });
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  12:04:31
-   Duration  25.37s (transform 8.55s, setup 267ms, collect 19.86s, tests 89ms, environment 1.04s, prepare 186ms)
+   Start at  12:27:14
+   Duration  24.54s (transform 8.28s, setup 275ms, collect 19.20s, tests 71ms, environment 1.01s, prepare 173ms)
 
 EXIT=1
 
-# 结论：用例「无 approve 权限的账号也能看到审批按钮」失败于
-# AssertionError: expected null not to be null —— DOM 里根本没有 approve-btn。
-# 这正是期望结果：审批按钮对无权限账号不存在，而不是被禁用。
+## 为什么这条必须红
+
+- 它渲染的 detail.actions.approve 是 false，按实现审批按钮不该进 DOM；断言「在」必然落空。
+- 一旦它转绿，说明 resolveActions 没被 ActionBar 使用、或矩阵被前端改写，AC2 的通过也就作废。
+- manual-tests/ 不在 vite.config.ts 的 include(src/**/*.test.{ts,tsx}) 里，因此不影响 33 例主套件。
