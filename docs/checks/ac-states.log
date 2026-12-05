@@ -1,0 +1,21 @@
+2026-12-05T02:18:35.500Z	AC1	运行列表页渲染行数	期望=5	实测=5	证据=screenshots/ac1-01-run-list.png
+2026-12-05T02:18:35.500Z	AC1	列表计数文案	期望=共 6 条运行记录	实测=共 6 条运行记录	证据=screenshots/ac1-01-run-list.png
+2026-12-05T02:18:36.876Z	AC1	页首固定提示文案	期望=校准结果为建议，需人工复核后才能生效	实测=!校准结果为建议，需人工复核后才能生效	证据=screenshots/ac1-02-health-section.png
+2026-12-05T02:18:36.876Z	AC1	权重对比表行数	期望=7	实测=7	证据=screenshots/ac1-02-health-section.png
+2026-12-05T02:18:36.876Z	AC1	健康分区三块	期望=权重对比表+十分位柱状图+阈值组合表	实测=3 块均渲染	证据=screenshots/ac1-02-health-section.png
+2026-12-05T02:18:37.042Z	AC1	匹配指标卡片数	期望=4	实测=4	证据=screenshots/ac1-03-match-section.png
+2026-12-05T02:18:37.042Z	AC1	新会员曝光对比行数	期望=2	实测=2	证据=screenshots/ac1-03-match-section.png
+2026-12-05T02:18:37.227Z	AC1	影子运行剩余天数	期望=剩余 5 天	实测=剩余 5 天	证据=screenshots/ac1-04-shadow-section.png
+2026-12-05T02:18:37.320Z	AC4-补充	操作区可见动作	期望=填写复核结论/从候选创建权重版本/提交审批/回滚	实测=填写复核结论从候选创建权重版本提交审批回滚审批入口仅对具备审批权限且非发起人的账号显示	证据=screenshots/ac1-05-action-section.png
+2026-12-05T02:18:38.465Z	AC2	无 approve 权限账号登录身份	期望=许澄（风控复核）/ 仅 review	实测=当前身份：许澄（风控复核）viewer	证据=screenshots/ac2-no-approve-permission.png
+2026-12-05T02:18:38.465Z	AC2	审批按钮 DOM 数量	期望=0	实测=0	证据=screenshots/ac2-no-approve-permission.png
+2026-12-05T02:18:38.465Z	AC2	回滚按钮 DOM 数量	期望=0	实测=0	证据=screenshots/ac2-no-approve-permission.png
+2026-12-05T02:18:38.465Z	AC2	操作区实际文案	期望=仅含填写复核结论	实测=填写复核结论审批入口仅对具备审批权限且非发起人的账号显示	证据=screenshots/ac2-no-approve-permission.png
+2026-12-05T02:18:39.629Z	AC2	反向对照：审批人账号审批按钮数量	期望=1	实测=1	证据=screenshots/ac2-control-approver-visible.png
+2026-12-05T02:18:41.245Z	AC3	回滚弹窗影响企业数	期望=37	实测=37	证据=screenshots/ac3-rollback-confirm.png
+2026-12-05T02:18:41.245Z	AC3	回滚弹窗影响运行数	期望=4	实测=4	证据=screenshots/ac3-rollback-confirm.png
+2026-12-05T02:18:41.245Z	AC3	弹窗正文	期望=回滚将影响 37 家企业，涉及 4 次校准运行	实测=确认回滚到该权重版本回滚将影响37家企业，涉及4次校准运行。作用范围：企业健康分权重（全域）；回滚后线上打分立即切回旧版本，已生成的会员分层不会自动重算。我已知悉影响范围，并确认在业务低峰期执行取消确认回滚	证据=screenshots/ac3-rollback-confirm.png
+2026-12-05T02:18:41.288Z	AC3	未勾选时确认按钮禁用	期望=true	实测=true	证据=screenshots/ac3-rollback-confirm.png
+2026-12-05T02:18:41.880Z	AC3	勾选后确认按钮可点	期望=false	实测=false	证据=screenshots/ac3-rollback-confirm-checked.png
+2026-12-05T02:18:44.246Z	交付	完整报告独立页标题	期望=校准结果完整报告 · CAL-2026-1121	实测=校准结果完整报告 · CAL-2026-1121	证据=screenshots/ac1-06-full-report.png
+2026-12-05T02:18:45.450Z	交付	影子未启动空态	期望=1	实测=1	证据=screenshots/ac1-07-shadow-empty.png
