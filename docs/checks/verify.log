@@ -1,21 +1,29 @@
-# 环境与离线验证（真实命令输出，2026-12-05）
+# 环境与离线验证（真实命令输出，2026-12-05 第 3 轮：新增列表页用例后重跑）
 
 ## npx vitest run
 
 RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ✓ src/lib/format.test.ts (4 tests) 8ms
- ✓ src/components/WeightCompareTable.test.tsx (3 tests) 139ms
- ✓ src/services/calibration.test.ts (9 tests) 604ms
- ✓ src/components/RollbackConfirm.test.tsx (3 tests) 658ms
-   ✓ 回滚门禁 > 影响面未知时只渲染错误态，确认按钮不可点也不会回调 358ms
- ✓ src/components/ActionBar.test.tsx (5 tests) 670ms
-   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 495ms
+ ✓ src/lib/format.test.ts (4 tests) 10ms
+ ✓ src/components/WeightCompareTable.test.tsx (3 tests) 162ms
+ ✓ src/services/calibration.test.ts (9 tests) 593ms
+stderr | src/pages/RunListPage.test.tsx > 运行列表页 > 首屏 5 行、计数文案写总数 6，翻到第 2 页看到第 6 条
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
 
- Test Files  5 passed (5)
-      Tests  24 passed (24)
-   Start at  11:24:32
-   Duration  30.95s (transform 8.63s, setup 1.64s, collect 41.32s, tests 2.08s, environment 5.64s, prepare 891ms)
+ ✓ src/components/ActionBar.test.tsx (5 tests) 683ms
+   ✓ 回滚二次确认 > 弹窗展示将影响的企业数与运行数，未勾选前确认按钮禁用 505ms
+ ✓ src/components/RollbackConfirm.test.tsx (3 tests) 744ms
+   ✓ 回滚门禁 > 影响面未知时只渲染错误态，确认按钮不可点也不会回调 376ms
+ ✓ src/pages/RunListPage.test.tsx (6 tests) 2808ms
+   ✓ 运行列表页 > 首屏 5 行、计数文案写总数 6，翻到第 2 页看到第 6 条 932ms
+   ✓ 运行列表页 > 两个条件同时生效时取交集，且重新挂载（模拟刷新）后仍然生效 445ms
+   ✓ 运行列表页 > 改筛选会把条件写回 URL query，并清掉旧页码 668ms
+
+ Test Files  6 passed (6)
+      Tests  30 passed (30)
+   Start at  12:03:19
+   Duration  28.20s (transform 8.61s, setup 1.71s, collect 61.89s, tests 5.00s, environment 6.06s, prepare 862ms)
 
 EXIT=0
 
@@ -41,15 +49,15 @@ dist/assets/index-CM-uCglM.js   1,220.28 kB │ gzip: 390.49 kB
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 32.47s
+✓ built in 31.62s
 EXIT=0
 
-## 反向对照（预期失败，manual-tests/ 走单独入口）
+## 反向对照（预期失败，manual-tests/ 走单独入口 vitest.negative.config.ts）
 
 RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 67ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 65ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 89ms
+   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 87ms
      → expected null not to be null
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -68,7 +76,13 @@ AssertionError: expected null not to be null
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  11:25:50
-   Duration  24.64s (transform 8.14s, setup 285ms, collect 19.42s, tests 67ms, environment 1.01s, prepare 184ms)
+   Start at  12:04:31
+   Duration  25.37s (transform 8.55s, setup 267ms, collect 19.86s, tests 89ms, environment 1.04s, prepare 186ms)
 
 EXIT=1
+
+## 复现说明
+
+- 四条命令都在仓库根目录执行，顺序即上表顺序；前三条任一非 0 即视为交付不合格。
+- 反向对照故意断言「无 approve 权限的账号也能看到审批按钮」，必须失败；它一旦转绿，说明权限门禁被改坏。
+- vitest 6 个文件 30 例全过；其中 src/pages/RunListPage.test.tsx 是列表页（AC1 主交付物）的自测，覆盖首屏分页、状态过滤、数据类型过滤、URL query 复原、数据偏旧标记。

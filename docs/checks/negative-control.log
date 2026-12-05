@@ -1,7 +1,10 @@
+# 反向对照：故意断言错误事实，必须失败（2026-12-05 第 3 轮）
+# 命令：npx vitest run --config vitest.negative.config.ts
+
 RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2263/repo
 
- ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 67ms
-   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 65ms
+ ❯ manual-tests/negative-control.test.tsx (1 test | 1 failed) 89ms
+   × 反向对照 > 【应当失败】无 approve 权限的账号也能看到审批按钮 87ms
      → expected null not to be null
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -20,7 +23,11 @@ AssertionError: expected null not to be null
 
  Test Files  1 failed (1)
       Tests  1 failed (1)
-   Start at  11:25:50
-   Duration  24.64s (transform 8.14s, setup 285ms, collect 19.42s, tests 67ms, environment 1.01s, prepare 184ms)
+   Start at  12:04:31
+   Duration  25.37s (transform 8.55s, setup 267ms, collect 19.86s, tests 89ms, environment 1.04s, prepare 186ms)
 
 EXIT=1
+
+# 结论：用例「无 approve 权限的账号也能看到审批按钮」失败于
+# AssertionError: expected null not to be null —— DOM 里根本没有 approve-btn。
+# 这正是期望结果：审批按钮对无权限账号不存在，而不是被禁用。

@@ -11,7 +11,7 @@
 ```bash
 npm ci
 npm run dev        # http://localhost:5175
-npm test           # vitest，24 个用例
+npm test           # vitest，30 个用例
 npm run typecheck  # tsc --noEmit
 npm run build      # tsc --noEmit && vite build
 ```
@@ -91,14 +91,15 @@ src/services/calibration.test.ts   9  mock 服务 5 + 回滚服务层兜底 4
 src/components/RollbackConfirm.test.tsx  3  门禁三态：未知 / >0 必须勾选 / =0 免勾选
 src/components/ActionBar.test.tsx  5  能力表 4 + 回滚二次确认 1
 src/components/WeightCompareTable.test.tsx  3  Δ 为零、置信区间、退化标记
+src/pages/RunListPage.test.tsx     6  列表页：分页、状态/数据类型过滤、URL query 复原、偏旧标记
 ```
 
-`npm test` 结果：`Test Files 5 passed (5)` / `Tests 24 passed (24)`。
+`npm test` 结果：`Test Files 6 passed (6)` / `Tests 30 passed (30)`。
 
 ### 反向对照
 
 `manual-tests/negative-control.test.tsx` 是一条**故意写错期望**的用例：它断言无 approve 权限的账号
-**能**看到审批按钮。这条用例在 24 个用例之外单独跑，必须**失败**才算证明有效——
+**能**看到审批按钮。这条用例在 30 个用例之外单独跑，必须**失败**才算证明有效——
 若它通过了，说明能力表压根没生效，前面 AC2 的通过也就不作数。
 
 ```bash
